@@ -1,0 +1,88 @@
+{
+  "name": "cedar-authorize",
+  "version": "1.0.9",
+  "description": "Express.js/Next.js authorization middleware for Amazon Verified Permissions with Cedar policies. Per-tenant policy store routing, can() helper, and fail-closed error handling.",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./express": {
+      "types": "./dist/express-middleware.d.ts",
+      "import": "./dist/express-middleware.mjs",
+      "require": "./dist/express-middleware.js"
+    },
+    "./nextjs": {
+      "types": "./dist/nextjs-middleware.d.ts",
+      "import": "./dist/nextjs-middleware.mjs",
+      "require": "./dist/nextjs-middleware.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/express-middleware.ts src/nextjs-middleware.ts src/can-helper.ts --format cjs,esm --dts --clean",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run build && npm run test",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/",
+    "release": "npm run build && npm publish --access public",
+    "release:dry": "npm run build && npm publish --access public --dry-run",
+    "pack:preview": "npm run build && npm pack --dry-run"
+  },
+  "keywords": [
+    "cedar",
+    "authorization",
+    "verified-permissions",
+    "avp",
+    "cognito",
+    "express",
+    "nextjs",
+    "middleware",
+    "rbac",
+    "abac",
+    "multi-tenant",
+    "fine-grained-authorization",
+    "aws"
+  ],
+  "author": "Param <paramanandmallik@gmail.com>",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/paramanandmallik/cedar-authorize.git"
+  },
+  "homepage": "https://github.com/paramanandmallik/cedar-authorize#readme",
+  "bugs": {
+    "url": "https://github.com/paramanandmallik/cedar-authorize/issues"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-verifiedpermissions": "^3.600.0"
+  },
+  "peerDependencies": {
+    "express": "^4.18.0 || ^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "express": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.0",
+    "express": "^4.18.0",
+    "fast-check": "^3.19.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}

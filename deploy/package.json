@@ -1,0 +1,20 @@
+{
+  "name": "cedar-platform-deploy",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "cdk": "cdk",
+    "deploy": "cdk deploy --profile security --require-approval never",
+    "destroy": "cdk destroy --profile security --force"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.150.0",
+    "constructs": "^10.3.0",
+    "@cedar-platform/cdk": "workspace:*"
+  },
+  "devDependencies": {
+    "aws-cdk": "^2.150.0",
+    "typescript": "^5.5.0"
+  }
+}

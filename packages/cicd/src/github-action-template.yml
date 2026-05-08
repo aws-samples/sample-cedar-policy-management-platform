@@ -1,0 +1,59 @@
+name: Cedar Policy CI/CD
+on:
+  push:
+    paths:
+      - 'policies/**'
+      - 'schemas/**'
+  pull_request:
+    paths:
+      - 'policies/**'
+      - 'schemas/**'
+
+env:
+  POLICY_STORE_ID: ${{ secrets.AVP_POLICY_STORE_ID }}
+  AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - uses: actions/setup-node@49933ea5288caeca8642195f572a2b2b9a8564b7 # v4.4.0
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502 # v4.0.2
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Validate Cedar policies
+        run: |
+          npx @cedar-platform/cicd validate \
+            --policy-directory ./policies \
+            --schema-file ./schemas/schema.json
+
+      - name: Run policy tests
+        run: |
+          npx @cedar-platform/cicd test \
+            --policy-directory ./policies \
+            --schema-file ./schemas/schema.json \
+            --test-directory ./tests
+
+      - name: Deploy policies
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          npx @cedar-platform/cicd deploy \
+            --policy-directory ./policies \
+            --schema-file ./schemas/schema.json \
+            --policy-store-id ${{ env.POLICY_STORE_ID }} \
+            --rollback-on-failure

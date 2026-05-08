@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+*.js.map
+
+# CDK
+deploy/cdk.out/
+cdk.out/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment & secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Deployment artifacts (account-specific)
+deploy/demo/config.js
+deploy/cloudfront-config.json
+deploy/bucket-policy.json
+/tmp/
+
+# Test coverage
+coverage/
+
+# Logs
+*.log
+
+# Security scan reports
+security-reports/
+
+# Kiro specs (internal development)
+.kiro/
+
+# Personal demo files
+DEMO.md
+Success.md

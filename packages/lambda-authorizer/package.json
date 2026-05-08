@@ -1,0 +1,28 @@
+{
+  "name": "@cedar-platform/lambda-authorizer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API Gateway Lambda Authorizer with Cedar policy enforcement via AVP",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/"
+  },
+  "dependencies": {
+    "@aws-sdk/client-verifiedpermissions": "^3.600.0",
+    "@cedar-platform/shared-types": "workspace:*",
+    "jsonwebtoken": "^9.0.0",
+    "jwks-rsa": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0",
+    "fast-check": "^3.19.0"
+  }
+}

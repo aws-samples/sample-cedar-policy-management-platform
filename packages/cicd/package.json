@@ -1,0 +1,27 @@
+{
+  "name": "@cedar-platform/cicd",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CI/CD plugin for Cedar policy validation, testing, deployment, and rollback",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src/"
+  },
+  "dependencies": {
+    "@aws-sdk/client-verifiedpermissions": "^3.600.0",
+    "@cedar-platform/shared-types": "workspace:*",
+    "@cedar-platform/parser": "workspace:*",
+    "@cedar-platform/testing": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0",
+    "fast-check": "^3.19.0"
+  }
+}

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cedar Policy Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Amazon+Ember:wght@400;500;700&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --squid-ink: #232f3e;
+            --anchor: #0f1b2d;
+            --smile-orange: #ff9900;
+            --aws-blue: #0073bb;
+            --aws-blue-hover: #005a94;
+            --border: #d5dbdb;
+            --bg-light: #f2f3f3;
+            --bg-white: #ffffff;
+            --text-primary: #16191f;
+            --text-secondary: #545b64;
+            --text-muted: #687078;
+            --success: #1d8102;
+            --success-bg: #f2f8f0;
+            --error: #d13212;
+            --error-bg: #fdf3f1;
+            --info-bg: #f1faff;
+            --radius: 8px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Amazon Ember', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-light); color: var(--text-primary); min-height: 100vh; font-size: 14px; }
+
+        /* Top Navigation */
+        .topnav { background: var(--squid-ink); height: 40px; display: flex; align-items: center; padding: 0 20px; color: white; font-size: 14px; }
+        .topnav .logo { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+        .topnav .logo span { color: var(--smile-orange); }
+        .topnav .nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; font-size: 13px; color: #d5dbdb; }
+        .topnav .nav-right a { color: #d5dbdb; text-decoration: none; }
+        .topnav .nav-right a:hover { color: white; }
+
+        /* Breadcrumb */
+        .breadcrumb { background: white; border-bottom: 1px solid var(--border); padding: 10px 24px; font-size: 13px; color: var(--text-muted); }
+        .breadcrumb a { color: var(--aws-blue); text-decoration: none; }
+        .breadcrumb a:hover { text-decoration: underline; }
+
+        /* Page Header */
+        .page-header { background: white; border-bottom: 1px solid var(--border); padding: 20px 24px; }
+        .page-header h1 { font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+        .page-header p { font-size: 14px; color: var(--text-secondary); }
+
+        /* Main Content */
+        .content { padding: 20px 24px; max-width: 1400px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        /* Cards (AWS Console style) */
+        .card { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+        .card-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: white; }
+        .card-header h2 { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+        .card-body { padding: 16px; }
+
+        /* Buttons (AWS style) */
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; border-radius: 4px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all 0.1s; text-decoration: none; }
+        .btn-primary { background: var(--aws-blue); color: white; border-color: var(--aws-blue); }
+        .btn-primary:hover { background: var(--aws-blue-hover); }
+        .btn-normal { background: white; color: var(--text-primary); border-color: var(--border); }
+        .btn-normal:hover { background: var(--bg-light); }
+        .btn-danger { background: white; color: var(--error); border-color: var(--error); }
+        .btn-danger:hover { background: var(--error-bg); }
+        .btn-sm { padding: 4px 10px; font-size: 12px; }
+        .btn-link { background: none; border: none; color: var(--aws-blue); padding: 0; cursor: pointer; font-size: 13px; }
+        .btn-link:hover { text-decoration: underline; }
+
+        /* Editor */
+        .editor-textarea { width: 100%; min-height: 160px; font-family: 'Source Code Pro', monospace; font-size: 13px; padding: 12px; border: 1px solid var(--border); border-radius: 4px; resize: vertical; outline: none; background: #fafafa; color: var(--text-primary); line-height: 1.5; }
+        .editor-textarea:focus { border-color: var(--aws-blue); box-shadow: 0 0 0 1px var(--aws-blue); }
+
+        /* Policy List */
+        .policy-item { padding: 12px; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 8px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+        .policy-item:hover { background: var(--bg-light); }
+        .policy-item .policy-text { font-family: 'Source Code Pro', monospace; font-size: 12px; color: var(--text-secondary); white-space: pre-wrap; max-height: 48px; overflow: hidden; flex: 1; }
+        .policy-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .policy-badge.permit { background: var(--success-bg); color: var(--success); }
+        .policy-badge.forbid { background: var(--error-bg); color: var(--error); }
+        .policy-id { font-size: 11px; color: var(--text-muted); font-family: monospace; margin-top: 4px; }
+
+        /* Flow Steps */
+        .flow-steps { list-style: none; }
+        .flow-step { display: flex; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--bg-light); gap: 12px; }
+        .flow-step:last-child { border-bottom: none; }
+        .flow-step .step-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+        .flow-step .step-icon.done { background: var(--success-bg); color: var(--success); }
+        .flow-step .step-icon.pending { background: var(--bg-light); color: var(--text-muted); }
+        .flow-step .step-icon.error { background: var(--error-bg); color: var(--error); }
+        .flow-step .step-label { font-size: 13px; color: var(--text-primary); flex: 1; }
+        .flow-step .step-status { font-size: 12px; font-weight: 600; }
+        .flow-step .step-status.allow { color: var(--success); }
+        .flow-step .step-status.deny { color: var(--error); }
+        .flow-step .step-status.pending { color: var(--text-muted); }
+
+        /* Result Box */
+        .result-box { padding: 12px 16px; border-radius: 4px; font-size: 13px; margin-top: 12px; border-left: 4px solid; }
+        .result-box.success { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+        .result-box.error { background: var(--error-bg); border-color: var(--error); color: var(--error); }
+        .result-box.info { background: var(--info-bg); border-color: var(--aws-blue); color: var(--text-primary); }
+
+        /* Claims */
+        .claims-box { background: #fafafa; border: 1px solid var(--border); border-radius: 4px; padding: 12px; font-family: 'Source Code Pro', monospace; font-size: 12px; max-height: 180px; overflow-y: auto; color: var(--text-secondary); white-space: pre-wrap; }
+
+        /* Templates */
+        .template-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+        /* Login */
+        .login-page { display: flex; align-items: center; justify-content: center; min-height: calc(100vh - 40px); background: var(--bg-light); }
+        .login-card { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 40px; text-align: center; max-width: 440px; width: 100%; }
+        .login-card h2 { font-size: 20px; margin-bottom: 8px; }
+        .login-card p { color: var(--text-secondary); margin-bottom: 24px; font-size: 14px; }
+
+        .hidden { display: none !important; }
+        @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <!-- Top Nav -->
+    <div class="topnav">
+        <div class="logo"><span>▲</span> Cedar Policy Management</div>
+        <div class="nav-right">
+            <span id="nav-user"></span>
+            <a href="#" onclick="logout(); return false;">Sign out</a>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="login-page" class="login-page">
+        <div class="login-card">
+            <h2>Cedar Policy Management</h2>
+            <p>Fine-grained authorization with Amazon Verified Permissions. Sign in to manage Cedar policies and test authorization decisions in real-time.</p>
+            <a id="login-btn" class="btn btn-primary" style="padding: 10px 24px; font-size: 14px;" href="#">Sign in with Amazon Cognito</a>
+        </div>
+    </div>
+
+    <!-- App -->
+    <div id="app" class="hidden">
+        <div class="breadcrumb">
+            <a href="#">Cedar Platform</a> / <a href="#">Policy Management</a> / Live Editor
+        </div>
+        <div class="page-header">
+            <h1>Policy Editor & Authorization Tester</h1>
+            <p>Write Cedar policies, deploy them to Amazon Verified Permissions, and test authorization decisions in real-time.</p>
+        </div>
+        <div class="content">
+            <div class="grid-2">
+                <!-- Left: Policy Editor -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Policy editor</h2>
+                            <button class="btn btn-primary" onclick="deployPolicy()">Deploy policy</button>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size:13px; color:var(--text-secondary); margin-bottom:8px;">Write a Cedar policy below. Deploying replaces all existing policies in the store.</p>
+                            <textarea id="policy-editor" class="editor-textarea" spellcheck="false">permit(principal, action, resource);</textarea>
+                            <div class="template-chips">
+                                <button class="btn btn-sm btn-normal" onclick="loadTemplate('permit-all')">Permit all</button>
+                                <button class="btn btn-sm btn-normal" onclick="loadTemplate('deny-all')">Forbid all</button>
+                                <button class="btn btn-sm btn-normal" onclick="loadTemplate('user-specific')">User-specific</button>
+                                <button class="btn btn-sm btn-normal" onclick="loadTemplate('tenant-scoped')">Tenant-scoped</button>
+                                <button class="btn btn-sm btn-normal" onclick="loadTemplate('action-based')">Action-based</button>
+                            </div>
+                            <div id="deploy-result"></div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:16px;">
+                        <div class="card-header">
+                            <h2>Active policies</h2>
+                            <button class="btn btn-sm btn-normal" onclick="loadPolicies()">⟳ Refresh</button>
+                        </div>
+                        <div class="card-body" id="policy-list">
+                            <p style="color:var(--text-muted)">Loading...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Authorization Test -->
+                <div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2>Authorization test</h2>
+                            <button class="btn btn-primary" onclick="testAuthorization()">▶ Run test</button>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size:13px; color:var(--text-secondary); margin-bottom:12px;">Calls the protected API endpoint with your JWT. The Lambda Authorizer evaluates Cedar policies via AVP in real-time.</p>
+                            <ul class="flow-steps" id="flow-steps">
+                                <li class="flow-step"><span class="step-icon done">✓</span><span class="step-label">Authenticated via Cognito</span><span class="step-status allow">Done</span></li>
+                                <li class="flow-step"><span class="step-icon done">✓</span><span class="step-label">Pre-Token Lambda enriched JWT</span><span class="step-status allow">Done</span></li>
+                                <li class="flow-step"><span class="step-icon pending">3</span><span class="step-label">Request sent to API Gateway</span><span class="step-status pending" id="step3">—</span></li>
+                                <li class="flow-step"><span class="step-icon pending">4</span><span class="step-label">Lambda Authorizer validates JWT</span><span class="step-status pending" id="step4">—</span></li>
+                                <li class="flow-step"><span class="step-icon pending">5</span><span class="step-label">AVP evaluates Cedar policies</span><span class="step-status pending" id="step5">—</span></li>
+                                <li class="flow-step"><span class="step-icon pending">6</span><span class="step-label">Decision returned</span><span class="step-status pending" id="step6">—</span></li>
+                            </ul>
+                            <div id="auth-result" class="result-box info">Click <strong>Run test</strong> to send a request through the full authorization pipeline.</div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:16px;">
+                        <div class="card-header">
+                            <h2>JWT claims</h2>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Claims injected by the Pre-Token Generation Lambda:</p>
+                            <div class="claims-box" id="jwt-claims">Sign in to view claims...</div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:16px;">
+                        <div class="card-header">
+                            <h2>Entity reference</h2>
+                        </div>
+                        <div class="card-body">
+                            <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Use these values in your Cedar policies. The authorizer maps your request to these Cedar entities:</p>
+                            <table style="width:100%; font-size:13px; border-collapse:collapse;">
+                                <thead>
+                                    <tr style="border-bottom:1px solid var(--border); text-align:left;">
+                                        <th style="padding:6px 8px; color:var(--text-muted); font-weight:600;">Entity</th>
+                                        <th style="padding:6px 8px; color:var(--text-muted); font-weight:600;">Cedar Type</th>
+                                        <th style="padding:6px 8px; color:var(--text-muted); font-weight:600;">Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="entity-table">
+                                    <tr style="border-bottom:1px solid var(--bg-light);">
+                                        <td style="padding:6px 8px;">Principal</td>
+                                        <td style="padding:6px 8px;"><code style="background:var(--bg-light);padding:2px 6px;border-radius:3px;">User</code></td>
+                                        <td style="padding:6px 8px; font-family:monospace; font-size:12px;" id="ref-principal">Sign in to see</td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid var(--bg-light);">
+                                        <td style="padding:6px 8px;">Action</td>
+                                        <td style="padding:6px 8px;"><code style="background:var(--bg-light);padding:2px 6px;border-radius:3px;">Action</code></td>
+                                        <td style="padding:6px 8px; font-family:monospace; font-size:12px;">GET /protected</td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid var(--bg-light);">
+                                        <td style="padding:6px 8px;">Resource</td>
+                                        <td style="padding:6px 8px;"><code style="background:var(--bg-light);padding:2px 6px;border-radius:3px;">Resource</code></td>
+                                        <td style="padding:6px 8px; font-family:monospace; font-size:12px;">/protected</td>
+                                    </tr>
+                                    <tr style="border-bottom:1px solid var(--bg-light);">
+                                        <td style="padding:6px 8px;">Tenant ID</td>
+                                        <td style="padding:6px 8px;"><code style="background:var(--bg-light);padding:2px 6px;border-radius:3px;">context.tenantId</code></td>
+                                        <td style="padding:6px 8px; font-family:monospace; font-size:12px;" id="ref-tenant">—</td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding:6px 8px;">Roles</td>
+                                        <td style="padding:6px 8px;"><code style="background:var(--bg-light);padding:2px 6px;border-radius:3px;">context.roles</code></td>
+                                        <td style="padding:6px 8px; font-family:monospace; font-size:12px;" id="ref-roles">—</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div style="margin-top:12px; padding:10px; background:var(--info-bg); border-radius:4px; font-size:12px; color:var(--text-secondary);">
+                                <strong style="color:var(--text-primary);">How to use in policies:</strong><br>
+                                • <code>principal == User::"&lt;sub&gt;"</code> — match specific user<br>
+                                • <code>action == Action::"GET /protected"</code> — match specific action<br>
+                                • <code>principal has tenantId && principal.tenantId == "tenant-1"</code> — match tenant<br>
+                                • No matching <code>permit</code> → DENY (default deny)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        const CONFIG = {
+            clientId: window.__CEDAR_CONFIG__?.clientId || 'CONFIGURE_CLIENT_ID',
+            domain: window.__CEDAR_CONFIG__?.domain || 'CONFIGURE_DOMAIN',
+            region: window.__CEDAR_CONFIG__?.region || 'us-east-1',
+            apiUrl: window.__CEDAR_CONFIG__?.apiUrl || 'CONFIGURE_API_URL',
+            redirectUri: window.__CEDAR_CONFIG__?.redirectUri || window.location.origin + '/',
+        };
+        const cognitoUrl = `https://${CONFIG.domain}.auth.${CONFIG.region}.amazoncognito.com`;
+        document.getElementById('login-btn').href = `${cognitoUrl}/login?client_id=${CONFIG.clientId}&response_type=code&scope=openid+email+profile&redirect_uri=${encodeURIComponent(CONFIG.redirectUri)}`;
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const authCode = urlParams.get('code');
+        if (authCode) { exchangeCode(authCode); }
+        else if (sessionStorage.getItem('access_token')) { showApp(); }
+
+        async function exchangeCode(code) {
+            const res = await fetch(`${cognitoUrl}/oauth2/token`, {
+                method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ grant_type: 'authorization_code', client_id: CONFIG.clientId, code, redirect_uri: CONFIG.redirectUri }),
+            });
+            const data = await res.json();
+            if (data.access_token) {
+                sessionStorage.setItem('access_token', data.access_token);
+                sessionStorage.setItem('id_token', data.id_token || '');
+                window.history.replaceState({}, '', window.location.pathname);
+                showApp();
+            }
+        }
+
+        function showApp() {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('app').classList.remove('hidden');
+            const token = sessionStorage.getItem('access_token');
+            const idToken = sessionStorage.getItem('id_token');
+            try {
+                const idPayload = idToken ? JSON.parse(atob(idToken.split('.')[1])) : {};
+                const payload = JSON.parse(atob(token.split('.')[1]));
+                const email = idPayload.email || payload.email || payload.username || payload.sub;
+                const sub = payload.sub;
+                const tenantId = idPayload['custom:tenantId'] || payload['custom:tenantId'] || '—';
+                const roles = idPayload['custom:roles'] || payload['custom:roles'] || '—';
+                document.getElementById('nav-user').textContent = email;
+                document.getElementById('jwt-claims').textContent = JSON.stringify({
+                    sub: sub,
+                    email: idPayload.email || 'N/A',
+                    'custom:tenantId': tenantId,
+                    'custom:roles': roles,
+                    scope: payload.scope,
+                    token_use: payload.token_use,
+                    exp: new Date(payload.exp * 1000).toISOString(),
+                }, null, 2);
+                // Populate entity reference table
+                document.getElementById('ref-principal').textContent = sub;
+                document.getElementById('ref-tenant').textContent = tenantId;
+                document.getElementById('ref-roles').textContent = roles;
+            } catch(e) {}
+            loadPolicies();
+        }
+
+        async function loadPolicies() {
+            const el = document.getElementById('policy-list');
+            try {
+                const res = await fetch(`${CONFIG.apiUrl}/policies`);
+                const data = await res.json();
+                if (!data.policies || data.policies.length === 0) {
+                    el.innerHTML = '<p style="color:var(--text-muted)">No policies in store. Deploy one above.</p>';
+                    return;
+                }
+                el.innerHTML = data.policies.map((p, i) => `
+                    <div class="policy-item">
+                        <div style="flex:1">
+                            <span class="policy-badge ${(p.effect||'').toLowerCase()}">${esc(p.effect||'?')}</span>
+                            <div class="policy-text">${esc(p.statement)}</div>
+                            <div class="policy-id">${esc(p.policyId)}</div>
+                        </div>
+                        <div style="display:flex;gap:4px;">
+                            <button class="btn btn-sm btn-normal" data-idx="${i}">Edit</button>
+                            <button class="btn btn-sm btn-danger" data-policy-id="${esc(p.policyId)}">Delete</button>
+                        </div>
+                    </div>
+                `).join('');
+                // Bind events safely without inline script injection
+                el.querySelectorAll('[data-idx]').forEach(btn => {
+                    btn.addEventListener('click', () => editPolicy(data.policies[btn.dataset.idx].statement));
+                });
+                el.querySelectorAll('[data-policy-id]').forEach(btn => {
+                    btn.addEventListener('click', () => deletePolicy(btn.dataset.policyId));
+                });
+            } catch(e) { el.innerHTML = `<p style="color:var(--error)">${e.message}</p>`; }
+        }
+
+        async function deployPolicy() {
+            const statement = document.getElementById('policy-editor').value.trim();
+            const el = document.getElementById('deploy-result');
+            if (!statement) { el.innerHTML = '<div class="result-box error">Policy cannot be empty.</div>'; return; }
+            el.innerHTML = '<div class="result-box info">Deploying...</div>';
+            try {
+                const res = await fetch(`${CONFIG.apiUrl}/policies`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ statement, description: 'Deployed from UI', replaceAll: true }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    el.innerHTML = `<div class="result-box success">Policy deployed successfully. ID: ${data.policyId}. Click "Run test" to see the effect.</div>`;
+                    loadPolicies();
+                } else { el.innerHTML = `<div class="result-box error">${data.error}</div>`; }
+            } catch(e) { el.innerHTML = `<div class="result-box error">${e.message}</div>`; }
+        }
+
+        async function deletePolicy(id) {
+            if (!confirm('Delete this policy?')) return;
+            await fetch(`${CONFIG.apiUrl}/policies/${id}`, { method: 'DELETE' });
+            loadPolicies();
+        }
+
+        function editPolicy(statement) { document.getElementById('policy-editor').value = statement; }
+
+        async function testAuthorization() {
+            const token = sessionStorage.getItem('access_token');
+            const el = document.getElementById('auth-result');
+            setStep(3, 'pending', '...'); setStep(4, 'pending', '...'); setStep(5, 'pending', '...'); setStep(6, 'pending', '...');
+            el.innerHTML = '<div class="result-box info">Evaluating...</div>';
+            await sleep(200); setStep(3, 'done', '✓');
+            await sleep(200); setStep(4, 'done', '✓');
+            await sleep(200); setStep(5, 'pending', '...');
+            try {
+                const res = await fetch(`${CONFIG.apiUrl}/protected`, { headers: { 'Authorization': `Bearer ${token}` } });
+                const body = await res.text();
+                if (res.ok) {
+                    setStep(5, 'done', 'ALLOW'); setStep(6, 'done', '200 OK');
+                    el.innerHTML = `<div class="result-box success"><strong>AUTHORIZED (200 OK)</strong><br><br>Cedar policy evaluated to ALLOW.<br>Response: ${esc(body)}</div>`;
+                } else {
+                    setStep(5, 'error', 'DENY'); setStep(6, 'error', res.status);
+                    el.innerHTML = `<div class="result-box error"><strong>DENIED (${res.status})</strong><br><br>Cedar policy evaluated to DENY. No permit policy matched, or a forbid policy blocked access.<br>Response: ${esc(body)}</div>`;
+                }
+            } catch(e) {
+                setStep(5, 'error', '✗'); setStep(6, 'error', 'ERR');
+                el.innerHTML = `<div class="result-box error">${e.message}</div>`;
+            }
+        }
+
+        function setStep(n, state, text) {
+            const el = document.getElementById('step' + n);
+            el.textContent = text;
+            el.className = 'step-status ' + (state === 'done' ? 'allow' : state === 'error' ? 'deny' : 'pending');
+            const icon = el.parentElement.querySelector('.step-icon');
+            icon.className = 'step-icon ' + state;
+            icon.textContent = state === 'done' ? '✓' : state === 'error' ? '✗' : n;
+        }
+
+        function loadTemplate(name) {
+            const t = {
+                'permit-all': 'permit(principal, action, resource);',
+                'deny-all': 'forbid(principal, action, resource);',
+                'user-specific': 'permit(\n  principal == User::"YOUR-SUB-HERE",\n  action,\n  resource\n);',
+                'tenant-scoped': 'permit(\n  principal,\n  action,\n  resource\n) when {\n  principal has tenantId &&\n  resource has tenantId &&\n  principal.tenantId == resource.tenantId\n};',
+                'action-based': 'permit(\n  principal,\n  action == Action::"GET /protected",\n  resource\n);',
+            };
+            document.getElementById('policy-editor').value = t[name] || '';
+        }
+
+        function logout() { sessionStorage.clear(); window.location.href = `${cognitoUrl}/logout?client_id=${CONFIG.clientId}&logout_uri=${encodeURIComponent(CONFIG.redirectUri)}`; }
+        function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+    </script>
+</body>
+</html>
