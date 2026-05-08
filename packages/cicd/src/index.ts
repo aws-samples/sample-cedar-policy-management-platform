@@ -18,6 +18,19 @@ import * as fs from 'fs';
 import * as path from 'path';
 
 /**
+ * Sanitize a file path to prevent directory traversal attacks.
+ * Resolves the path and ensures it does not escape the current working directory.
+ */
+function sanitizePath(filePath: string): string {
+  const resolved = path.resolve(filePath);
+  const cwd = process.cwd();
+  if (!resolved.startsWith(cwd)) {
+    throw new Error(`Path traversal detected: ${filePath} resolves outside working directory`);
+  }
+  return resolved;
+}
+
+/**
  * Validate a Cedar policy file against syntax and schema.
  * Returns validation errors or success.
  */
@@ -25,8 +38,8 @@ export async function validatePolicy(
   policyFile: string,
   schemaFile: string
 ): Promise<{ valid: boolean; errors: string[] }> {
-  const policyText = fs.readFileSync(policyFile, 'utf-8');
-  const schema: CedarSchema = JSON.parse(fs.readFileSync(schemaFile, 'utf-8'));
+  const policyText = fs.readFileSync(sanitizePath(policyFile), 'utf-8');
+  const schema: CedarSchema = JSON.parse(fs.readFileSync(sanitizePath(schemaFile), 'utf-8'));
 
   // Step 1: Parse syntax
   const parseResult = await parse(policyText);
@@ -61,9 +74,10 @@ export async function runTests(
   schema: CedarSchema
 ): Promise<{ passed: boolean; results: { passed: number; failed: number; errors: string[] } }> {
   // Load test cases from directory
-  const testFiles = fs.readdirSync(testDirectory).filter((f) => f.endsWith('.json'));
+  const sanitizedTestDir = sanitizePath(testDirectory);
+  const testFiles = fs.readdirSync(sanitizedTestDir).filter((f) => f.endsWith('.json'));
   const testCases = testFiles.flatMap((file) => {
-    const content = JSON.parse(fs.readFileSync(path.join(testDirectory, file), 'utf-8'));
+    const content = JSON.parse(fs.readFileSync(path.join(sanitizedTestDir, file), 'utf-8'));
     return Array.isArray(content) ? content : [content];
   });
 
@@ -196,18 +210,19 @@ export async function rollback(
  * Blocks at any stage on failure.
  */
 export async function runPipeline(config: CICDPluginConfig): Promise<DeploymentResult> {
-  const schemaText = fs.readFileSync(config.schemaFile, 'utf-8');
+  const schemaText = fs.readFileSync(sanitizePath(config.schemaFile), 'utf-8');
   const schema: CedarSchema = JSON.parse(schemaText);
 
   // Load all policy files
-  const policyFiles = fs.readdirSync(config.policyDirectory).filter((f) => f.endsWith('.cedar'));
+  const sanitizedPolicyDir = sanitizePath(config.policyDirectory);
+  const policyFiles = fs.readdirSync(sanitizedPolicyDir).filter((f) => f.endsWith('.cedar'));
   const policies: string[] = policyFiles.map((f) =>
-    fs.readFileSync(path.join(config.policyDirectory, f), 'utf-8')
+    fs.readFileSync(path.join(sanitizedPolicyDir, f), 'utf-8')
   );
 
   // Step 1: Validate all policies
   for (const policyFile of policyFiles) {
-    const fullPath = path.join(config.policyDirectory, policyFile);
+    const fullPath = path.join(sanitizedPolicyDir, policyFile);
     const result = await validatePolicy(fullPath, config.schemaFile);
     if (!result.valid) {
       return {
