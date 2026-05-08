@@ -14,13 +14,13 @@
     "lint": "eslint src/"
   },
   "dependencies": {
-    "@cedar-policy/cedar-wasm": "^4.3.0",
+    "@cedar-policy/cedar-wasm": "4.3.0",
     "@cedar-platform/shared-types": "workspace:*",
     "@cedar-platform/parser": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^5.5.0",
-    "vitest": "^2.0.0",
-    "fast-check": "^3.19.0"
+    "typescript": "5.5.0",
+    "vitest": "2.0.0",
+    "fast-check": "3.19.0"
   }
 }

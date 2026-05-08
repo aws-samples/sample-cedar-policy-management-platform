@@ -14,12 +14,12 @@
     "lint": "eslint src/"
   },
   "dependencies": {
-    "@aws-sdk/client-verifiedpermissions": "^3.600.0",
+    "@aws-sdk/client-verifiedpermissions": "3.600.0",
     "@cedar-platform/shared-types": "workspace:*"
   },
   "devDependencies": {
-    "typescript": "^5.5.0",
-    "vitest": "^2.0.0",
-    "fast-check": "^3.19.0"
+    "typescript": "5.5.0",
+    "vitest": "2.0.0",
+    "fast-check": "3.19.0"
   }
 }

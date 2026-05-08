@@ -9,12 +9,12 @@
     "destroy": "cdk destroy --profile security --force"
   },
   "dependencies": {
-    "aws-cdk-lib": "^2.150.0",
-    "constructs": "^10.3.0",
+    "aws-cdk-lib": "2.150.0",
+    "constructs": "10.3.0",
     "@cedar-platform/cdk": "workspace:*"
   },
   "devDependencies": {
-    "aws-cdk": "^2.150.0",
-    "typescript": "^5.5.0"
+    "aws-cdk": "2.150.0",
+    "typescript": "5.5.0"
   }
 }

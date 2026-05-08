@@ -14,15 +14,15 @@
     "lint": "eslint src/"
   },
   "dependencies": {
-    "@aws-sdk/client-verifiedpermissions": "^3.600.0",
+    "@aws-sdk/client-verifiedpermissions": "3.600.0",
     "@cedar-platform/shared-types": "workspace:*",
-    "jsonwebtoken": "^9.0.0",
-    "jwks-rsa": "^3.1.0"
+    "jsonwebtoken": "9.0.0",
+    "jwks-rsa": "3.1.0"
   },
   "devDependencies": {
-    "@types/jsonwebtoken": "^9.0.0",
-    "typescript": "^5.5.0",
-    "vitest": "^2.0.0",
-    "fast-check": "^3.19.0"
+    "@types/jsonwebtoken": "9.0.0",
+    "typescript": "5.5.0",
+    "vitest": "2.0.0",
+    "fast-check": "3.19.0"
   }
 }
