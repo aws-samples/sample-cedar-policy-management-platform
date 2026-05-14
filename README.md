@@ -304,9 +304,51 @@ cd deploy
 npx cdk destroy --force
 ```
 
-## Security
+## Security Considerations
 
-See [CONTRIBUTING](CONTRIBUTING.md) for more information.
+### Authorization Design
+- This platform implements fail-closed authorization. If no permit policy
+  matches, the request is denied (Cedar default behavior).
+- forbid policies always override permit policies when both match.
+- Policy changes take effect immediately. Test in non-production first.
+
+### Credential Handling
+- Never hardcode AWS credentials. Use IAM roles or AWS CLI profiles.
+- The demo password YourPassword1! is for testing only. Enforce strong
+  password policies and MFA in production Cognito User Pools.
+- Rotate Cognito app client secrets regularly.
+
+### JWT Security
+- The Lambda Authorizer validates JWTs against Cognito JWKS endpoint.
+- Configure short-lived access tokens (recommended: 5-15 minutes).
+- Validate the aud claim matches your Cognito app client ID.
+
+### Multi-Tenant Isolation
+- Tenant isolation relies on the custom:tenantId claim in the JWT.
+- Ensure the Pre-Token Lambda cannot be bypassed to inject arbitrary tenant IDs.
+- Test cross-tenant access scenarios before production deployment.
+
+### Infrastructure
+- The CDK stack deploys with --require-approval never. In production,
+  remove this flag and review all IAM changes before deployment.
+- Enable CloudTrail logging for all AVP API calls.
+- Consider enabling AWS WAF on the API Gateway for additional protection.
+
+For security vulnerability reporting, see CONTRIBUTING.md.
+
+
+## Disclaimer
+
+This project is provided as a sample implementation for educational purposes.
+It is not intended for production use without additional security review.
+Users are responsible for:
+
+- Reviewing and customizing all Cedar policies before production deployment
+- Securing Cognito User Pool configurations (MFA, password policies)
+- Implementing proper key rotation and secret management
+- Conducting their own security assessment of the deployed infrastructure
+- Complying with their organization's security and compliance requirements
+See [CONTRIBUTING](CONTRIBUTING.md) for security reporting guidelines.
 
 ## License
 
