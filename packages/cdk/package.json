@@ -14,7 +14,7 @@
     "lint": "eslint src/"
   },
   "dependencies": {
-    "aws-cdk-lib": "2.150.0",
+    "aws-cdk-lib": "2.246.0",
     "constructs": "10.3.0",
     "@cdklabs/cdk-verified-permissions": "0.3.0"
   },
@@ -23,7 +23,7 @@
     "vitest": "2.0.0"
   },
   "peerDependencies": {
-    "aws-cdk-lib": "2.150.0",
+    "aws-cdk-lib": "2.246.0",
     "constructs": "10.3.0"
   }
 }
